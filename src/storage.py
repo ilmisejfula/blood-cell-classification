@@ -1,7 +1,7 @@
 """Upload, download and list files in this project's Azure Blob container.
 
 Run with:
-    python src/storage.py upload <local_path> <blob_prefix> [--overwrite]
+    python src/storage.py upload <local_path> <blob_prefix> [--overwrite] [--max-mbps MB_PER_S]
     python src/storage.py download <blob_prefix> <local_folder>
     python src/storage.py list [blob_prefix]
 
@@ -10,19 +10,26 @@ Each returns the number of failures (0 = success).
 """
 
 import argparse
+import base64
 import hashlib
 import os
 import sys
+import time
+from collections.abc import Callable
 from pathlib import Path
+from typing import BinaryIO
 
 from azure.core.exceptions import AzureError, ResourceNotFoundError
-from azure.storage.blob import ContainerClient, ContentSettings
+from azure.storage.blob import BlobBlock, BlobClient, ContainerClient, ContentSettings
 from dotenv import load_dotenv
 from tqdm import tqdm
 
 REPO_ROOT = Path(__file__).resolve().parent.parent  # parent of src/
 ENV_PATH = REPO_ROOT / ".env"
 CHUNK_SIZE = 1024 * 1024  # 1 MB chunks for hashing
+BLOCK_SIZE = 4 * 1024 * 1024  # 4 MB upload blocks
+# One block at a time over one connection: parallel large uploads dropped the connection in A3.
+UPLOAD_CONCURRENCY = 1
 
 
 class StorageConfigError(RuntimeError):
@@ -54,8 +61,8 @@ def get_container() -> ContainerClient:
     return ContainerClient.from_connection_string(
         conn_str,
         container_name=container,
-        max_single_put_size=4 * 1024 * 1024,  # files > 4 MB are uploaded in blocks
-        max_block_size=4 * 1024 * 1024,       # 4 MB blocks -> progress bar updates per block
+        max_single_put_size=BLOCK_SIZE,       # files > 4 MB are uploaded in blocks
+        max_block_size=BLOCK_SIZE,            # 4 MB blocks -> progress bar updates per block
         connection_timeout=60,                # seconds to establish a connection
         read_timeout=300,                     # seconds to wait for a response
     )
@@ -89,9 +96,38 @@ def make_hook(bar: tqdm):
 # Upload
 # ---------------------------------------------------------------------------
 
+def upload_throttled(blob: BlobClient, f: BinaryIO, size: int,
+                     content_settings: ContentSettings, max_mbps: float,
+                     hook: Callable[[int, int], None]) -> None:
+    """Upload in BLOCK_SIZE blocks, keeping the average speed at or below max_mbps.
+
+    MB = 10**6 bytes. After each block, sleeps until the bytes sent so far fit the
+    limit, then commits the block list, which replaces any existing blob.
+    """
+    # Uncommitted blocks left by an interrupted upload can have block ids of another length,
+    # which makes stage_block fail; writing an empty blob discards them.
+    blob.upload_blob(b"", overwrite=True)
+    bytes_per_second = max_mbps * 1_000_000
+    blocks = []
+    sent = 0
+    start = time.monotonic()
+    for index, data in enumerate(iter(lambda: f.read(BLOCK_SIZE), b"")):
+        block_id = base64.b64encode(f"{index:08d}".encode()).decode()  # equal-length ids
+        blob.stage_block(block_id, data, length=len(data))
+        blocks.append(BlobBlock(block_id=block_id))
+        sent += len(data)
+        hook(sent, size)
+        time.sleep(max(0.0, sent / bytes_per_second - (time.monotonic() - start)))
+    blob.commit_block_list(blocks, content_settings=content_settings)
+
+
 def upload_path(local_path, blob_prefix: str, overwrite: bool = False,
-                container: ContainerClient | None = None) -> int:
-    """Upload a file or folder (recursively). Blob name = blob_prefix + relative path."""
+                container: ContainerClient | None = None,
+                max_mbps: float | None = None) -> int:
+    """Upload a file or folder (recursively). Blob name = blob_prefix + relative path.
+
+    With max_mbps, each file is uploaded block by block at no more than that many MB/s.
+    """
     container = container or get_container()
     local_path = Path(local_path)
 
@@ -129,17 +165,23 @@ def upload_path(local_path, blob_prefix: str, overwrite: bool = False,
 
             # Upload with the MD5 stored in the blob's content settings.
             size = path.stat().st_size
+            content_settings = ContentSettings(content_md5=bytearray(local_md5))
             with open(path, "rb") as f, tqdm(total=size, unit="B", unit_scale=True,
                                              desc=blob_name) as bar:
-                blob.upload_blob(
-                    f,
-                    length=size,
-                    overwrite=True,  # existence/overwrite already decided above
-                    content_settings=ContentSettings(content_md5=bytearray(local_md5)),
-                    progress_hook=make_hook(bar),
-                    max_concurrency=4,  # upload up to 4 blocks in parallel
-                )
-            print(f"[ ok ] {path} -> {blob_name} (md5 {local_md5.hex()})")
+                if max_mbps is None:
+                    blob.upload_blob(
+                        f,
+                        length=size,
+                        overwrite=True,  # existence/overwrite already decided above
+                        content_settings=content_settings,
+                        progress_hook=make_hook(bar),
+                        max_concurrency=UPLOAD_CONCURRENCY,
+                    )
+                else:
+                    upload_throttled(blob, f, size, content_settings, max_mbps,
+                                     make_hook(bar))
+            print(f"[ ok ] {path} -> {blob_name} ({size} bytes, {size / 1_000_000:.2f} MB, "
+                  f"md5 {local_md5.hex()})")
         except (AzureError, OSError) as exc:
             print(f"[FAIL] {blob_name}: {exc}")
             failures += 1
@@ -230,6 +272,8 @@ def main(argv=None) -> int:
     p_up.add_argument("blob_prefix", help="e.g. raw/ (include the trailing slash)")
     p_up.add_argument("--overwrite", action="store_true",
                       help="Replace existing blobs whose MD5 differs.")
+    p_up.add_argument("--max-mbps", type=float, metavar="MB_PER_S",
+                      help="Average upload speed limit in MB/s (default: no limit).")
 
     p_down = sub.add_parser("download", help="Download all blobs under a prefix.")
     p_down.add_argument("blob_prefix")
@@ -239,9 +283,12 @@ def main(argv=None) -> int:
     p_list.add_argument("blob_prefix", nargs="?", default="")
 
     args = parser.parse_args(argv)
+    if args.command == "upload" and args.max_mbps is not None and args.max_mbps <= 0:
+        parser.error("--max-mbps must be positive.")
     try:
         if args.command == "upload":
-            failures = upload_path(args.local_path, args.blob_prefix, args.overwrite)
+            failures = upload_path(args.local_path, args.blob_prefix, args.overwrite,
+                                   max_mbps=args.max_mbps)
         elif args.command == "download":
             failures = download_prefix(args.blob_prefix, args.local_folder)
         else:
