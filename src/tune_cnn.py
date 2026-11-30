@@ -6,9 +6,11 @@ results/tuning_<Model>_bloodmnist<res>.csv as soon as it finishes. Each sweep al
 config.json, log.txt and one history_try<NN>.csv per try to its own folder,
 runs/BloodCellClassification_Tuning_<Model>_bloodmnist<res>_<YYYYMMDD>_<HHMMSS>/.
 With --count below the config budget, "_test" is added to the sweep, CSV and run folder names.
-No weights are saved.
+No weights are saved. A sweep that stopped early continues with --resume <run folder name>,
+on the same W&B sweep, CSV and folder, if the config is unchanged.
 
-Run with: python src/tune_cnn.py --model {SmallCNN,ResNet18} [--resolution {28,64,128}] [--count N]
+Run with: python src/tune_cnn.py --model {SmallCNN,ResNet18} [--resolution {28,64,128}]
+          [--count N | --resume FOLDER]
 """
 
 import argparse
@@ -20,7 +22,7 @@ import platform
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 import torch
@@ -68,6 +70,15 @@ CONFIG_KEYS = ("model", "resolutions", "splits", "epochs", "tuning_seed", "budge
 TRAINING_SETTINGS = ("lr", "weight_decay", "batch_size")
 EPOCH_KEYS = ("epoch", "lr", "train_loss", "train_accuracy", "val_loss", "val_accuracy", METRIC)
 RESULT_COLUMNS = ("best_epoch", METRIC, "val_accuracy", "train_time_s", "val_time_s")
+RUN_DIR_PREFIX = "BloodCellClassification_Tuning_"
+
+
+class Resume(NamedTuple):
+    """Where a stopped sweep continues: its W&B sweep, run folder and finished tries."""
+
+    sweep_id: str
+    run_dir: Path
+    finished: int
 
 
 def parse_args() -> argparse.Namespace:
@@ -85,9 +96,16 @@ def parse_args() -> argparse.Namespace:
         metavar="N",
         help="number of tries per sweep for a short test run (default: the config budget)",
     )
+    parser.add_argument(
+        "--resume",
+        metavar="FOLDER",
+        help=f"run folder name in {RUNS_DIR} of a sweep that stopped early",
+    )
     args = parser.parse_args()
     if args.count is not None and args.count < 1:
         parser.error("--count must be a positive integer.")
+    if args.count is not None and args.resume is not None:
+        parser.error("--count cannot be used with --resume; the sweep's stored count is used.")
     return args
 
 
@@ -136,18 +154,71 @@ def write_run_config(
         "sweep_name": sweep_name,
         "sweep_id": sweep_id,
         "count": count,
-        "versions": {
-            "python": platform.python_version(),
-            "numpy": np.__version__,
-            "torch": torch.__version__,
-            "torchvision": torchvision.__version__,
-            "cuda": torch.version.cuda,
-            "cudnn": torch.backends.cudnn.version(),
-            "wandb": wandb.__version__,
-        },
+        "versions": library_versions(),
         "gpu": torch.cuda.get_device_name(device),
     }
     path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+
+
+def library_versions() -> dict[str, Any]:
+    return {
+        "python": platform.python_version(),
+        "numpy": np.__version__,
+        "torch": torch.__version__,
+        "torchvision": torchvision.__version__,
+        "cuda": torch.version.cuda,
+        "cudnn": torch.backends.cudnn.version(),
+        "wandb": wandb.__version__,
+    }
+
+
+def history_path(run_dir: Path, number: int) -> Path:
+    return run_dir / f"history_try{number:02d}.csv"
+
+
+def finished_tries(run_dir: Path, csv_path: Path) -> int:
+    """Return the number of tries in csv_path, checking that each has its history file."""
+    if not csv_path.is_file():
+        raise FileNotFoundError(f"Cannot resume {run_dir.name}: {csv_path} does not exist.")
+    numbers = [int(row["try"]) for row in read_rows(csv_path)]
+    if numbers != list(range(1, len(numbers) + 1)):
+        raise ValueError(f"Try numbers in {csv_path} are not 1 to {len(numbers)}: {numbers}.")
+    paths = [history_path(run_dir, number) for number in numbers]
+    missing = [path.name for path in paths if not path.is_file()]
+    if missing:
+        raise FileNotFoundError(
+            f"Cannot resume {run_dir.name}: {csv_path.name} lists {len(numbers)} finished tries, "
+            f"but these history files are missing from {run_dir}: {', '.join(missing)}."
+        )
+    return len(numbers)
+
+
+def prepare_resume(folder: str, config: Config) -> tuple[int, int, Resume]:
+    """Check a stopped sweep's folder against the current config.
+
+    Return its resolution, its try count and where it continues.
+    """
+    run_dir = RUNS_DIR / folder
+    record_path = run_dir / "config.json"
+    if not record_path.is_file():
+        raise FileNotFoundError(
+            f"{record_path} does not exist; --resume takes a folder name in {RUNS_DIR}."
+        )
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    resolution, count = record["resolution"], record["count"]
+    stem = tuning_stem(config["model"], resolution, count < config["budget"])
+    if not folder.startswith(f"{RUN_DIR_PREFIX}{stem}_"):
+        raise ValueError(f"{folder} is not a tuning folder of {stem}.")
+    # Compared through JSON so both sides hold the same types.
+    if json.loads(json.dumps(config)) != record["config"]:
+        raise ValueError(
+            f"{CONFIG_PATHS[config['model']]} differs from the config stored in {record_path}; "
+            "restore it before resuming."
+        )
+    finished = finished_tries(run_dir, tuning_csv(stem))
+    if finished >= count:
+        raise ValueError(f"All {count} tries of {folder} have finished; nothing to resume.")
+    return resolution, count, Resume(record["sweep_id"], run_dir, finished)
 
 
 def csv_columns(param_names: list[str]) -> list[str]:
@@ -233,7 +304,7 @@ class Sweep:
                     "train_time_s": train_time,
                     "val_time_s": val_time,
                 })
-                write_history(history, self.run_dir / f"history_try{number:02d}.csv")
+                write_history(history, history_path(self.run_dir, number))
                 row = csv_row(number, run.id, settings, best, train_time, val_time)
                 append_row(self.csv_path, self.columns, row)
         except Exception as exc:
@@ -281,9 +352,15 @@ class Sweep:
 
 
 def run_sweep(
-    config: Config, resolution: int, count: int, entity: str, project: str, device: torch.device
+    config: Config,
+    resolution: int,
+    count: int,
+    entity: str,
+    project: str,
+    device: torch.device,
+    resume: Resume | None = None,
 ) -> None:
-    """Create and run one W&B sweep for one resolution, then log the best try from the CSV."""
+    """Create or resume one W&B sweep for one resolution, then log the best try from the CSV."""
     model = config["model"]
     stem = tuning_stem(model, resolution, count < config["budget"])
     sweep_name = f"tune_{stem}"
@@ -291,30 +368,43 @@ def run_sweep(
     train_images, train_labels, _ = load_split(resolution, TUNING_SPLITS["fit"])
     val_images, val_labels, _ = load_split(resolution, TUNING_SPLITS["score"])
     mean, std = normalization_stats(model, resolution)
-
-    started = datetime.now()
-    sweep_id = wandb.sweep({**config["sweep"], "name": sweep_name}, entity=entity, project=project)
-    run_dir = RUNS_DIR / f"BloodCellClassification_Tuning_{stem}_{started:%Y%m%d_%H%M%S}"
-    run_dir.mkdir(parents=True)
-    write_run_config(
-        run_dir / "config.json", config, resolution, sweep_name, sweep_id, count, device
-    )
-
     param_names = list(config["sweep"]["parameters"])
     columns = csv_columns(param_names)
-    RESULTS_DIR.mkdir(exist_ok=True)
-    with csv_path.open("x", newline="") as file:
-        csv.DictWriter(file, fieldnames=columns).writeheader()
+
+    if resume is None:
+        started = datetime.now()
+        sweep_id = wandb.sweep(
+            {**config["sweep"], "name": sweep_name}, entity=entity, project=project
+        )
+        run_dir = RUNS_DIR / f"{RUN_DIR_PREFIX}{stem}_{started:%Y%m%d_%H%M%S}"
+        run_dir.mkdir(parents=True)
+        write_run_config(
+            run_dir / "config.json", config, resolution, sweep_name, sweep_id, count, device
+        )
+        RESULTS_DIR.mkdir(exist_ok=True)
+        with csv_path.open("x", newline="") as file:
+            csv.DictWriter(file, fieldnames=columns).writeheader()
+        finished = 0
+    else:
+        sweep_id, run_dir, finished = resume
 
     log_path = run_dir / "log.txt"
     logger = make_logger(
         f"tune_cnn.{model}.{resolution}", f"{model} | bloodmnist{resolution}", log_path
     )
     try:
-        logger.info(
-            f"sweep {sweep_name} started (id {sweep_id}), budget {config['budget']}, "
-            f"tries {count}, epochs {config['epochs']}"
-        )
+        if resume is None:
+            logger.info(
+                f"sweep {sweep_name} started (id {sweep_id}), budget {config['budget']}, "
+                f"tries {count}, epochs {config['epochs']}"
+            )
+        else:
+            logger.info(
+                f"sweep {sweep_name} resumed (id {sweep_id}): {finished} of {count} tries "
+                f"finished, {count - finished} remaining"
+            )
+            if history_path(run_dir, finished + 1).is_file():
+                logger.info(f"try {finished + 1:02d} was interrupted and is redone")
         sweep = Sweep(
             model=model,
             resolution=resolution,
@@ -332,8 +422,15 @@ def run_sweep(
             csv_path=csv_path,
             columns=columns,
             logger=logger,
+            started=finished,
         )
-        wandb.agent(sweep_id, function=sweep.run_try, entity=entity, project=project, count=count)
+        wandb.agent(
+            sweep_id,
+            function=sweep.run_try,
+            entity=entity,
+            project=project,
+            count=count - finished,
+        )
 
         rows = read_rows(csv_path)
         if rows:
@@ -345,7 +442,12 @@ def run_sweep(
                 f"val accuracy {best['val_accuracy']}"
             )
         if len(rows) < count:
-            raise RuntimeError(f"Only {len(rows)} of {count} tries finished; see {log_path}.")
+            logger.error(
+                f"only {len(rows)} of {count} tries finished; resume with: "
+                f"python src/tune_cnn.py --model {model} --resolution {resolution} "
+                f"--resume {run_dir.name}"
+            )
+            raise SystemExit(1)
     finally:
         close_logger(logger)
 
@@ -357,31 +459,37 @@ def main() -> None:
     device = torch.device("cuda")
     config = load_config(CONFIG_PATHS[args.model], args.model)
     budget = config["budget"]
-    count = budget if args.count is None else args.count
-    if count > budget:
-        raise ValueError(f"--count {count} exceeds the config budget of {budget}.")
-    if args.resolution is None:
-        resolutions = sorted(set(config["resolutions"]))
-    elif args.resolution in config["resolutions"]:
-        resolutions = [args.resolution]
+    resume = None
+    if args.resume is not None:
+        resolution, count, resume = prepare_resume(args.resume, config)
+        if args.resolution not in (None, resolution):
+            raise ValueError(f"{args.resume} tunes {resolution} px, not {args.resolution} px.")
+        resolutions = [resolution]
     else:
-        raise ValueError(
-            f"{args.model} is tuned at {config['resolutions']} px, not {args.resolution} px."
-        )
-
-    for resolution in resolutions:
-        csv_path = tuning_csv(tuning_stem(args.model, resolution, count < budget))
-        if csv_path.exists():
-            raise FileExistsError(
-                f"{csv_path} already exists; move or delete it before rerunning this sweep."
+        count = budget if args.count is None else args.count
+        if count > budget:
+            raise ValueError(f"--count {count} exceeds the config budget of {budget}.")
+        if args.resolution is None:
+            resolutions = sorted(set(config["resolutions"]))
+        elif args.resolution in config["resolutions"]:
+            resolutions = [args.resolution]
+        else:
+            raise ValueError(
+                f"{args.model} is tuned at {config['resolutions']} px, not {args.resolution} px."
             )
+        for resolution in resolutions:
+            csv_path = tuning_csv(tuning_stem(args.model, resolution, count < budget))
+            if csv_path.exists():
+                raise FileExistsError(
+                    f"{csv_path} already exists; move or delete it before rerunning this sweep."
+                )
 
     entity, project = load_wandb_env()
     print(f"W&B entity: {entity}, project: {project}")
     # wandb.agent adds its own DEBUG console handler, which WANDB_SILENT does not cover.
     logging.getLogger("wandb.wandb_agent").addFilter(lambda record: record.levelno >= logging.ERROR)
     for resolution in resolutions:
-        run_sweep(config, resolution, count, entity, project, device)
+        run_sweep(config, resolution, count, entity, project, device, resume)
 
 
 if __name__ == "__main__":

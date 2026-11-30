@@ -15,7 +15,7 @@ import csv
 import json
 import platform
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -105,12 +105,12 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def results_csvs(test_run: bool) -> tuple[Path, Path]:
+def results_csvs(test_run: bool, prefix: str = "classical") -> tuple[Path, Path]:
     """Return the paths of the per-run CSV and the summary CSV."""
     suffix = TEST_SUFFIX if test_run else ""
     return (
-        RESULTS_DIR / f"classical_runs{suffix}.csv",
-        RESULTS_DIR / f"classical_summary{suffix}.csv",
+        RESULTS_DIR / f"{prefix}_runs{suffix}.csv",
+        RESULTS_DIR / f"{prefix}_summary{suffix}.csv",
     )
 
 
@@ -332,13 +332,15 @@ def run_one(
     }
 
 
-def write_summary(runs_path: Path, summary_path: Path) -> None:
-    """Write mean and sample std (ddof=1) of every value per model and resolution."""
+def write_summary(
+    runs_path: Path, summary_path: Path, summary_values: Sequence[str] = SUMMARY_VALUES
+) -> None:
+    """Write mean and sample std (ddof=1) of every summary value per model and resolution."""
     groups: dict[tuple[str, str], list[dict[str, str]]] = {}
     for row in read_rows(runs_path):
         groups.setdefault((row["model"], row["resolution"]), []).append(row)
     columns = ["model", "resolution", "n_seeds"]
-    columns += [f"{value}_{stat}" for value in SUMMARY_VALUES for stat in ("mean", "std")]
+    columns += [f"{value}_{stat}" for value in summary_values for stat in ("mean", "std")]
     with summary_path.open("w", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=columns)
         writer.writeheader()
@@ -348,7 +350,7 @@ def write_summary(runs_path: Path, summary_path: Path) -> None:
                 "resolution": resolution,
                 "n_seeds": len(rows),
             }
-            for value in SUMMARY_VALUES:
+            for value in summary_values:
                 values = np.array([float(row[value]) for row in rows])
                 std = values.std(ddof=1) if len(values) > 1 else np.nan
                 digits = 4 if value in METRIC_COLUMNS else 3
