@@ -1,0 +1,22 @@
+Audit report: saved results before the Analysis stage
+date: 2026-12-13 22:28:50
+git commit: c91c8fe397615815f8388fb1fddd4cc3f1745007
+part: retrain
+versions: python 3.11.18, numpy 2.4.6, torch 2.15.0+cu132, torchvision 0.29.2+cu132, cuda 13.2, cudnn 92600, wandb 0.31.0, scikit-learn 1.9.1
+gpu: NVIDIA GeForce RTX 4060 Ti
+
+== 8. Retrain at 28 px, seed 0
+PASS | 8 retrain LogisticRegression 28 px seed 0 | predicted classes differ on 0/3415 test images; metrics vs metrics.json max diff 0.0e+00; model params equal config.json: True
+PASS | 8 retrain RandomForest 28 px seed 0 | predicted classes differ on 0/3415 test images; metrics vs metrics.json max diff 0.0e+00; model params equal config.json: True
+PASS | 8 retrain SmallCNN 28 px seed 0 | predicted classes differ on 0/3415 test images; metrics vs metrics.json max diff 0.0e+00; best epoch 81 (saved 81)
+
+== 9. Saved CNN weights
+PASS | 9 saved weights SmallCNN 28 px seed 0 | predicted classes differ on 0/3415 test images; max probability difference 5.0e-07 (tolerance 1e-05); normalization equal to config.json: True
+PASS | 9 saved weights ResNet18 128 px seed 0 | predicted classes differ on 0/3415 test images; max probability difference 5.0e-07 (tolerance 1e-05); normalization equal to config.json: True
+
+== 10. Shuffled training labels at 28 px (validation only)
+PASS | 10 shuffled labels LogisticRegression 28 px | val accuracy 0.1539, val macro F1 0.1004 (PASS below 0.2); chance: majority-class share of val 0.1949, 1/8 = 0.1250
+PASS | 10 shuffled labels SmallCNN 28 px | val accuracy 0.1773, val macro F1 0.1182 (PASS below 0.2); chance: majority-class share of val 0.1949, 1/8 = 0.1250; best epoch 47/100, last epoch val macro F1 0.0991
+
+== Summary
+PASS 7, FAIL 0
