@@ -1,9 +1,219 @@
 Audit report: saved results before the Analysis stage
-date: 2026-12-13 22:28:50
-git commit: c91c8fe397615815f8388fb1fddd4cc3f1745007
-part: retrain
+date: 2026-12-23 18:05:11
+git commit: 4aae229396b8b608fd1579af9a6774df5f500c31
+part: all
 versions: python 3.11.18, numpy 2.4.6, torch 2.15.0+cu132, torchvision 0.29.2+cu132, cuda 13.2, cudnn 92600, wandb 0.31.0, scikit-learn 1.9.1
 gpu: NVIDIA GeForce RTX 4060 Ti
+
+== 1. Final run folders
+PASS | 1 final runs LogisticRegression 28 px | 5 runs, seeds [0, 1, 2, 3, 4] (expected [0, 1, 2, 3, 4])
+PASS | 1 final runs LogisticRegression 64 px | 5 runs, seeds [0, 1, 2, 3, 4] (expected [0, 1, 2, 3, 4])
+PASS | 1 final runs LogisticRegression 128 px | 5 runs, seeds [0, 1, 2, 3, 4] (expected [0, 1, 2, 3, 4])
+PASS | 1 final runs RandomForest 28 px | 5 runs, seeds [0, 1, 2, 3, 4] (expected [0, 1, 2, 3, 4])
+PASS | 1 final runs RandomForest 64 px | 5 runs, seeds [0, 1, 2, 3, 4] (expected [0, 1, 2, 3, 4])
+PASS | 1 final runs RandomForest 128 px | 5 runs, seeds [0, 1, 2, 3, 4] (expected [0, 1, 2, 3, 4])
+PASS | 1 final runs SmallCNN 28 px | 5 runs, seeds [0, 1, 2, 3, 4] (expected [0, 1, 2, 3, 4])
+PASS | 1 final runs SmallCNN 64 px | 5 runs, seeds [0, 1, 2, 3, 4] (expected [0, 1, 2, 3, 4])
+PASS | 1 final runs SmallCNN 128 px | 5 runs, seeds [0, 1, 2, 3, 4] (expected [0, 1, 2, 3, 4])
+PASS | 1 final runs ResNet18 128 px | 5 runs, seeds [0, 1, 2, 3, 4] (expected [0, 1, 2, 3, 4])
+PASS | 1 final runs of other pairs | none
+PASS | 1 config.json model and resolution | differ from the folder name: none
+INFO | 1 excluded tuning folders | 14: BloodCellClassification_Tuning_LogisticRegression_bloodmnist128_20261126_000155, BloodCellClassification_Tuning_LogisticRegression_bloodmnist28_20261125_235233, BloodCellClassification_Tuning_LogisticRegression_bloodmnist64_20261125_235735, BloodCellClassification_Tuning_RandomForest_bloodmnist128_20261126_002350, BloodCellClassification_Tuning_RandomForest_bloodmnist128_20261126_121650, BloodCellClassification_Tuning_RandomForest_bloodmnist28_20261126_000711, BloodCellClassification_Tuning_RandomForest_bloodmnist28_20261126_112937, BloodCellClassification_Tuning_RandomForest_bloodmnist64_20261126_001420, BloodCellClassification_Tuning_RandomForest_bloodmnist64_20261126_115419, BloodCellClassification_Tuning_ResNet18_bloodmnist128_20261129_120820, BloodCellClassification_Tuning_SmallCNN_bloodmnist128_20261128_230929, BloodCellClassification_Tuning_SmallCNN_bloodmnist28_20261128_112607, BloodCellClassification_Tuning_SmallCNN_bloodmnist28_20261128_115907, BloodCellClassification_Tuning_SmallCNN_bloodmnist64_20261128_122900
+INFO | 1 excluded test run folders | 0: none
+INFO | 1 excluded other folders | 2: BloodCellClassification_FeatureSelection_20261223_171312, invalid_tuning
+PASS | 1 runs CSVs list exactly the final runs | 50 folders, 50 CSV rows; only in runs/: none; only in CSVs: none; rows with other model, resolution or seed: none
+
+== 2. predictions.csv
+PASS | 2 predictions LogisticRegression 28 px seed 0 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 28 px seed 1 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 28 px seed 2 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 28 px seed 3 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 28 px seed 4 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 64 px seed 0 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 64 px seed 1 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 64 px seed 2 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 64 px seed 3 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 64 px seed 4 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 128 px seed 0 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 128 px seed 1 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 128 px seed 2 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 128 px seed 3 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions LogisticRegression 128 px seed 4 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 28 px seed 0 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 28 px seed 1 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 28 px seed 2 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 28 px seed 3 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 28 px seed 4 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 64 px seed 0 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 64 px seed 1 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 64 px seed 2 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 64 px seed 3 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 64 px seed 4 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 128 px seed 0 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 128 px seed 1 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 128 px seed 2 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 128 px seed 3 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions RandomForest 128 px seed 4 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 28 px seed 0 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 1.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 28 px seed 1 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 28 px seed 2 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 1.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 28 px seed 3 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 28 px seed 4 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 64 px seed 0 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 64 px seed 1 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 64 px seed 2 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 64 px seed 3 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 64 px seed 4 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 128 px seed 0 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 128 px seed 1 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 128 px seed 2 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 128 px seed 3 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions SmallCNN 128 px seed 4 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions ResNet18 128 px seed 0 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions ResNet18 128 px seed 1 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions ResNet18 128 px seed 2 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 2.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions ResNet18 128 px seed 3 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+PASS | 2 predictions ResNet18 128 px seed 4 | rows 3415/3415, indices equal True, labels equal True, max |sum - 1| 3.0e-06, predicted class below the max probability 0 (exact argmax differs on 0 rounded near-ties)
+
+== 3. Recomputed test metrics
+PASS | 3 metrics LogisticRegression 28 px seed 0 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.6e-05; classical_runs.csv max diff 4.6e-05; classical_runs.csv times and sizes vs metrics.json max diff 2.8e-04
+PASS | 3 metrics LogisticRegression 28 px seed 1 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.6e-05; classical_runs.csv max diff 4.6e-05; classical_runs.csv times and sizes vs metrics.json max diff 4.4e-04
+PASS | 3 metrics LogisticRegression 28 px seed 2 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.6e-05; classical_runs.csv max diff 4.6e-05; classical_runs.csv times and sizes vs metrics.json max diff 3.5e-04
+PASS | 3 metrics LogisticRegression 28 px seed 3 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.6e-05; classical_runs.csv max diff 4.6e-05; classical_runs.csv times and sizes vs metrics.json max diff 4.1e-04
+PASS | 3 metrics LogisticRegression 28 px seed 4 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.6e-05; classical_runs.csv max diff 4.6e-05; classical_runs.csv times and sizes vs metrics.json max diff 4.8e-04
+PASS | 3 metrics LogisticRegression 64 px seed 0 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.7e-05; classical_runs.csv max diff 4.7e-05; classical_runs.csv times and sizes vs metrics.json max diff 1.6e-04
+PASS | 3 metrics LogisticRegression 64 px seed 1 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.7e-05; classical_runs.csv max diff 4.7e-05; classical_runs.csv times and sizes vs metrics.json max diff 2.4e-04
+PASS | 3 metrics LogisticRegression 64 px seed 2 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.7e-05; classical_runs.csv max diff 4.7e-05; classical_runs.csv times and sizes vs metrics.json max diff 2.1e-04
+PASS | 3 metrics LogisticRegression 64 px seed 3 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.7e-05; classical_runs.csv max diff 4.7e-05; classical_runs.csv times and sizes vs metrics.json max diff 3.6e-04
+PASS | 3 metrics LogisticRegression 64 px seed 4 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.7e-05; classical_runs.csv max diff 4.7e-05; classical_runs.csv times and sizes vs metrics.json max diff 3.0e-04
+PASS | 3 metrics LogisticRegression 128 px seed 0 | metrics.json max diff 0.0e+00; test_log.txt max diff 5.0e-05; classical_runs.csv max diff 5.0e-05; classical_runs.csv times and sizes vs metrics.json max diff 2.7e-04
+PASS | 3 metrics LogisticRegression 128 px seed 1 | metrics.json max diff 0.0e+00; test_log.txt max diff 5.0e-05; classical_runs.csv max diff 5.0e-05; classical_runs.csv times and sizes vs metrics.json max diff 3.8e-04
+PASS | 3 metrics LogisticRegression 128 px seed 2 | metrics.json max diff 0.0e+00; test_log.txt max diff 5.0e-05; classical_runs.csv max diff 5.0e-05; classical_runs.csv times and sizes vs metrics.json max diff 3.7e-04
+PASS | 3 metrics LogisticRegression 128 px seed 3 | metrics.json max diff 0.0e+00; test_log.txt max diff 5.0e-05; classical_runs.csv max diff 5.0e-05; classical_runs.csv times and sizes vs metrics.json max diff 3.0e-04
+PASS | 3 metrics LogisticRegression 128 px seed 4 | metrics.json max diff 0.0e+00; test_log.txt max diff 5.0e-05; classical_runs.csv max diff 5.0e-05; classical_runs.csv times and sizes vs metrics.json max diff 3.7e-04
+PASS | 3 metrics RandomForest 28 px seed 0 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.7e-05; classical_runs.csv max diff 4.7e-05; classical_runs.csv times and sizes vs metrics.json max diff 4.9e-04
+PASS | 3 metrics RandomForest 28 px seed 1 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.8e-05; classical_runs.csv max diff 4.8e-05; classical_runs.csv times and sizes vs metrics.json max diff 4.3e-04
+PASS | 3 metrics RandomForest 28 px seed 2 | metrics.json max diff 0.0e+00; test_log.txt max diff 5.0e-05; classical_runs.csv max diff 5.0e-05; classical_runs.csv times and sizes vs metrics.json max diff 4.2e-04
+PASS | 3 metrics RandomForest 28 px seed 3 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.0e-05; classical_runs.csv max diff 4.0e-05; classical_runs.csv times and sizes vs metrics.json max diff 4.7e-04
+PASS | 3 metrics RandomForest 28 px seed 4 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.8e-05; classical_runs.csv max diff 4.8e-05; classical_runs.csv times and sizes vs metrics.json max diff 4.9e-04
+PASS | 3 metrics RandomForest 64 px seed 0 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.6e-05; classical_runs.csv max diff 4.6e-05; classical_runs.csv times and sizes vs metrics.json max diff 3.9e-04
+PASS | 3 metrics RandomForest 64 px seed 1 | metrics.json max diff 0.0e+00; test_log.txt max diff 5.0e-05; classical_runs.csv max diff 5.0e-05; classical_runs.csv times and sizes vs metrics.json max diff 3.3e-04
+PASS | 3 metrics RandomForest 64 px seed 2 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.6e-05; classical_runs.csv max diff 4.6e-05; classical_runs.csv times and sizes vs metrics.json max diff 5.0e-04
+PASS | 3 metrics RandomForest 64 px seed 3 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.7e-05; classical_runs.csv max diff 4.7e-05; classical_runs.csv times and sizes vs metrics.json max diff 2.7e-04
+PASS | 3 metrics RandomForest 64 px seed 4 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.8e-05; classical_runs.csv max diff 4.8e-05; classical_runs.csv times and sizes vs metrics.json max diff 3.5e-04
+PASS | 3 metrics RandomForest 128 px seed 0 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.5e-05; classical_runs.csv max diff 4.5e-05; classical_runs.csv times and sizes vs metrics.json max diff 4.8e-04
+PASS | 3 metrics RandomForest 128 px seed 1 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.4e-05; classical_runs.csv max diff 4.4e-05; classical_runs.csv times and sizes vs metrics.json max diff 3.9e-04
+PASS | 3 metrics RandomForest 128 px seed 2 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.0e-05; classical_runs.csv max diff 4.0e-05; classical_runs.csv times and sizes vs metrics.json max diff 4.5e-04
+PASS | 3 metrics RandomForest 128 px seed 3 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.0e-05; classical_runs.csv max diff 4.0e-05; classical_runs.csv times and sizes vs metrics.json max diff 4.7e-04
+PASS | 3 metrics RandomForest 128 px seed 4 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.5e-05; classical_runs.csv max diff 4.5e-05; classical_runs.csv times and sizes vs metrics.json max diff 4.8e-04
+PASS | 3 metrics SmallCNN 28 px seed 0 | metrics.json max diff 0.0e+00; test_log.txt max diff 3.9e-05; cnn_runs.csv max diff 3.9e-05; cnn_runs.csv times and sizes vs metrics.json max diff 4.6e-04
+PASS | 3 metrics SmallCNN 28 px seed 1 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.7e-05; cnn_runs.csv max diff 4.7e-05; cnn_runs.csv times and sizes vs metrics.json max diff 3.7e-04
+PASS | 3 metrics SmallCNN 28 px seed 2 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.6e-05; cnn_runs.csv max diff 4.6e-05; cnn_runs.csv times and sizes vs metrics.json max diff 3.4e-04
+PASS | 3 metrics SmallCNN 28 px seed 3 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.7e-05; cnn_runs.csv max diff 4.7e-05; cnn_runs.csv times and sizes vs metrics.json max diff 4.1e-04
+PASS | 3 metrics SmallCNN 28 px seed 4 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.7e-05; cnn_runs.csv max diff 4.7e-05; cnn_runs.csv times and sizes vs metrics.json max diff 4.9e-04
+PASS | 3 metrics SmallCNN 64 px seed 0 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.8e-05; cnn_runs.csv max diff 4.8e-05; cnn_runs.csv times and sizes vs metrics.json max diff 3.9e-04
+PASS | 3 metrics SmallCNN 64 px seed 1 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.7e-05; cnn_runs.csv max diff 4.7e-05; cnn_runs.csv times and sizes vs metrics.json max diff 4.7e-04
+PASS | 3 metrics SmallCNN 64 px seed 2 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.8e-05; cnn_runs.csv max diff 4.8e-05; cnn_runs.csv times and sizes vs metrics.json max diff 3.2e-04
+PASS | 3 metrics SmallCNN 64 px seed 3 | metrics.json max diff 0.0e+00; test_log.txt max diff 5.0e-05; cnn_runs.csv max diff 5.0e-05; cnn_runs.csv times and sizes vs metrics.json max diff 4.1e-04
+PASS | 3 metrics SmallCNN 64 px seed 4 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.4e-05; cnn_runs.csv max diff 4.4e-05; cnn_runs.csv times and sizes vs metrics.json max diff 4.9e-04
+PASS | 3 metrics SmallCNN 128 px seed 0 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.8e-05; cnn_runs.csv max diff 4.8e-05; cnn_runs.csv times and sizes vs metrics.json max diff 2.3e-04
+PASS | 3 metrics SmallCNN 128 px seed 1 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.5e-05; cnn_runs.csv max diff 4.5e-05; cnn_runs.csv times and sizes vs metrics.json max diff 3.2e-04
+PASS | 3 metrics SmallCNN 128 px seed 2 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.9e-05; cnn_runs.csv max diff 4.9e-05; cnn_runs.csv times and sizes vs metrics.json max diff 4.3e-04
+PASS | 3 metrics SmallCNN 128 px seed 3 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.9e-05; cnn_runs.csv max diff 4.9e-05; cnn_runs.csv times and sizes vs metrics.json max diff 3.5e-04
+PASS | 3 metrics SmallCNN 128 px seed 4 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.9e-05; cnn_runs.csv max diff 4.9e-05; cnn_runs.csv times and sizes vs metrics.json max diff 2.6e-04
+PASS | 3 metrics ResNet18 128 px seed 0 | metrics.json max diff 0.0e+00; test_log.txt max diff 3.2e-05; cnn_runs.csv max diff 3.2e-05; cnn_runs.csv times and sizes vs metrics.json max diff 3.7e-04
+PASS | 3 metrics ResNet18 128 px seed 1 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.9e-05; cnn_runs.csv max diff 4.9e-05; cnn_runs.csv times and sizes vs metrics.json max diff 4.3e-04
+PASS | 3 metrics ResNet18 128 px seed 2 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.9e-05; cnn_runs.csv max diff 4.9e-05; cnn_runs.csv times and sizes vs metrics.json max diff 4.7e-04
+PASS | 3 metrics ResNet18 128 px seed 3 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.8e-05; cnn_runs.csv max diff 4.8e-05; cnn_runs.csv times and sizes vs metrics.json max diff 3.4e-04
+PASS | 3 metrics ResNet18 128 px seed 4 | metrics.json max diff 0.0e+00; test_log.txt max diff 4.8e-05; cnn_runs.csv max diff 4.8e-05; cnn_runs.csv times and sizes vs metrics.json max diff 4.4e-04
+
+== 4. Summaries
+PASS | 4 classical_summary.csv pairs | 6 rows, 6 model and resolution pairs in the runs CSV
+PASS | 4 classical_summary.csv LogisticRegression 28 px | 5 seeds, max diff 4.2e-04
+PASS | 4 classical_summary.csv RandomForest 28 px | 5 seeds, max diff 4.1e-04
+PASS | 4 classical_summary.csv LogisticRegression 64 px | 5 seeds, max diff 4.0e-04
+PASS | 4 classical_summary.csv RandomForest 64 px | 5 seeds, max diff 4.9e-04
+PASS | 4 classical_summary.csv LogisticRegression 128 px | 5 seeds, max diff 3.8e-04
+PASS | 4 classical_summary.csv RandomForest 128 px | 5 seeds, max diff 4.7e-04
+PASS | 4 cnn_summary.csv pairs | 4 rows, 4 model and resolution pairs in the runs CSV
+PASS | 4 cnn_summary.csv SmallCNN 28 px | 5 seeds, max diff 4.0e-04
+PASS | 4 cnn_summary.csv SmallCNN 64 px | 5 seeds, max diff 4.1e-04
+PASS | 4 cnn_summary.csv SmallCNN 128 px | 5 seeds, max diff 4.0e-04
+PASS | 4 cnn_summary.csv ResNet18 128 px | 5 seeds, max diff 4.7e-04
+PASS | 4 comparison_summary.csv pairs | 10 rows, 10 model and resolution pairs in the runs CSVs
+PASS | 4 comparison_summary.csv LogisticRegression 28 px | 22 columns, max diff 1.2e-16
+PASS | 4 comparison_summary.csv RandomForest 28 px | 22 columns, max diff 4.0e-04
+PASS | 4 comparison_summary.csv LogisticRegression 64 px | 22 columns, max diff 4.0e-04
+PASS | 4 comparison_summary.csv RandomForest 64 px | 22 columns, max diff 4.0e-04
+PASS | 4 comparison_summary.csv LogisticRegression 128 px | 22 columns, max diff 1.2e-16
+PASS | 4 comparison_summary.csv RandomForest 128 px | 22 columns, max diff 4.0e-04
+PASS | 4 comparison_summary.csv SmallCNN 28 px | 22 columns, max diff 2.0e-04
+PASS | 4 comparison_summary.csv SmallCNN 64 px | 22 columns, max diff 2.0e-04
+PASS | 4 comparison_summary.csv SmallCNN 128 px | 22 columns, max diff 4.0e-04
+PASS | 4 comparison_summary.csv ResNet18 128 px | 22 columns, max diff 2.0e-04
+
+== 5. Tuning
+PASS | 5 tuning CSV tuning_LogisticRegression_bloodmnist128.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none, not converged (reported, not a failure): 0
+PASS | 5 tuning CSV tuning_LogisticRegression_bloodmnist28.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none, not converged (reported, not a failure): 0
+PASS | 5 tuning CSV tuning_LogisticRegression_bloodmnist64.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none, not converged (reported, not a failure): 0
+PASS | 5 tuning CSV tuning_RandomForest_bloodmnist128.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none
+PASS | 5 tuning CSV tuning_RandomForest_bloodmnist128_round1.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none
+PASS | 5 tuning CSV tuning_RandomForest_bloodmnist28.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none
+PASS | 5 tuning CSV tuning_RandomForest_bloodmnist28_round1.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none
+PASS | 5 tuning CSV tuning_RandomForest_bloodmnist64.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none
+PASS | 5 tuning CSV tuning_RandomForest_bloodmnist64_round1.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none
+PASS | 5 tuning CSV tuning_ResNet18_bloodmnist128.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none, try numbers 1 to 20: True
+PASS | 5 tuning CSV tuning_SmallCNN_bloodmnist128.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none, try numbers 1 to 20: True
+PASS | 5 tuning CSV tuning_SmallCNN_bloodmnist28.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none, try numbers 1 to 20: True
+PASS | 5 tuning CSV tuning_SmallCNN_bloodmnist28_round1.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none, try numbers 1 to 20: True
+PASS | 5 tuning CSV tuning_SmallCNN_bloodmnist64.csv | 20 rows (expected 20), incomplete rows none, scores outside [0, 1] none, try numbers 1 to 20: True
+PASS | 5 tuning log BloodCellClassification_Tuning_LogisticRegression_bloodmnist128_20261126_000155 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_LogisticRegression_bloodmnist28_20261125_235233 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_LogisticRegression_bloodmnist64_20261125_235735 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_RandomForest_bloodmnist128_20261126_002350 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_RandomForest_bloodmnist128_20261126_121650 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_RandomForest_bloodmnist28_20261126_000711 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_RandomForest_bloodmnist28_20261126_112937 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_RandomForest_bloodmnist64_20261126_001420 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_RandomForest_bloodmnist64_20261126_115419 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_ResNet18_bloodmnist128_20261129_120820 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_SmallCNN_bloodmnist128_20261128_230929 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_SmallCNN_bloodmnist28_20261128_112607 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_SmallCNN_bloodmnist28_20261128_115907 | 0 failed tries logged
+PASS | 5 tuning log BloodCellClassification_Tuning_SmallCNN_bloodmnist64_20261128_122900 | 0 failed tries logged
+PASS | 5 selected settings LogisticRegression 28 px | best try run s2ibra9n (val macro F1 0.892): C=0.2876; equal in config.json of 5/5 runs
+INFO | 5 search edges LogisticRegression 28 px | C=0.2876 at 0.58 of the log range [0.0001, 100]
+PASS | 5 selected settings LogisticRegression 64 px | best try run d37xdkb1 (val macro F1 0.9314): C=0.1911; equal in config.json of 5/5 runs
+INFO | 5 search edges LogisticRegression 64 px | C=0.1911 at 0.55 of the log range [0.0001, 100]
+PASS | 5 selected settings LogisticRegression 128 px | best try run x1rlp5gt (val macro F1 0.9353): C=0.5632; equal in config.json of 5/5 runs
+INFO | 5 search edges LogisticRegression 128 px | C=0.5632 at 0.63 of the log range [0.0001, 100]
+PASS | 5 selected settings RandomForest 28 px | best try run bi28juol (val macro F1 0.8949): n_estimators=493, max_depth=40, max_features=0.75, min_samples_leaf=2; equal in config.json of 5/5 runs
+INFO | 5 search edges RandomForest 28 px | n_estimators=493 at 0.56 of the range [100, 800]; max_depth=40 in [10, 20, 40] AT EDGE; max_features=0.75 in [0.1, 0.25, 0.5, 0.75] AT EDGE; min_samples_leaf=2 in [1, 2, 4]
+PASS | 5 selected settings RandomForest 64 px | best try run 82a1dkgo (val macro F1 0.9345): n_estimators=138, max_depth=None, max_features=0.75, min_samples_leaf=1; equal in config.json of 5/5 runs
+INFO | 5 search edges RandomForest 64 px | n_estimators=138 at 0.05 of the range [100, 800] AT EDGE; max_depth=None (categorical in [None, 10, 20, 40]); max_features=0.75 in [0.1, 0.25, 0.5, 0.75] AT EDGE; min_samples_leaf=1 in [1, 2, 4] AT EDGE
+PASS | 5 selected settings RandomForest 128 px | best try run d4lumzq9 (val macro F1 0.937): n_estimators=305, max_depth=20, max_features=0.25, min_samples_leaf=1; equal in config.json of 5/5 runs
+INFO | 5 search edges RandomForest 128 px | n_estimators=305 at 0.29 of the range [100, 800]; max_depth=20 in [10, 20, 40]; max_features=0.25 in [0.1, 0.25, 0.5, 0.75]; min_samples_leaf=1 in [1, 2, 4] AT EDGE
+PASS | 5 selected settings SmallCNN 28 px | best try run 90t9kfh7 (val macro F1 0.9676): lr=0.008172, weight_decay=2.053e-06, batch_size=64, dropout=0.5317; equal in config.json of 5/5 runs
+INFO | 5 search edges SmallCNN 28 px | lr=0.008172 at 0.77 of the log range [0.0001, 0.03]; weight_decay=2.053e-06 at 0.06 of the log range [1e-06, 0.1] AT EDGE; batch_size=64 in [64, 128, 256] AT EDGE; dropout=0.5317 at 0.76 of the range [0, 0.7]
+PASS | 5 selected settings SmallCNN 64 px | best try run lqq0iger (val macro F1 0.9898): lr=0.02819, weight_decay=0.0002129, batch_size=128, dropout=0.119; equal in config.json of 5/5 runs
+INFO | 5 search edges SmallCNN 64 px | lr=0.02819 at 0.99 of the log range [0.0001, 0.03] AT EDGE; weight_decay=0.0002129 at 0.47 of the log range [1e-06, 0.1]; batch_size=128 in [64, 128, 256]; dropout=0.119 at 0.17 of the range [0, 0.7]
+PASS | 5 selected settings SmallCNN 128 px | best try run q5l7cskj (val macro F1 0.9897): lr=0.001789, weight_decay=0.0007339, batch_size=64, dropout=0.02653; equal in config.json of 5/5 runs
+INFO | 5 search edges SmallCNN 128 px | lr=0.001789 at 0.51 of the log range [0.0001, 0.03]; weight_decay=0.0007339 at 0.57 of the log range [1e-06, 0.1]; batch_size=64 in [64, 128, 256] AT EDGE; dropout=0.02653 at 0.04 of the range [0, 0.7] AT EDGE
+PASS | 5 selected settings ResNet18 128 px | best try run 1q3w6obc (val macro F1 0.9953): lr=0.0001613, weight_decay=0.003948, batch_size=64; equal in config.json of 5/5 runs
+INFO | 5 search edges ResNet18 128 px | lr=0.0001613 at 0.60 of the log range [1e-05, 0.001]; weight_decay=0.003948 at 0.90 of the log range [1e-06, 0.01]; batch_size=64 in [64, 128, 256] AT EDGE
+
+== 6. Leakage and feature cache
+PASS | 6 leakage 28 px | shared SHA-256 hashes {'train-val': 0, 'train-test': 0, 'val-test': 0}; images {'train': 11959, 'val': 1709, 'test': 3415}
+PASS | 6 feature cache 28 px | indices and labels equal to the deduplicated splits: {'train': True, 'val': True, 'test': True}
+PASS | 6 leakage 64 px | shared SHA-256 hashes {'train-val': 0, 'train-test': 0, 'val-test': 0}; images {'train': 11959, 'val': 1709, 'test': 3415}
+PASS | 6 feature cache 64 px | indices and labels equal to the deduplicated splits: {'train': True, 'val': True, 'test': True}
+PASS | 6 leakage 128 px | shared SHA-256 hashes {'train-val': 0, 'train-test': 0, 'val-test': 0}; images {'train': 11959, 'val': 1709, 'test': 3415}
+PASS | 6 feature cache 128 px | indices and labels equal to the deduplicated splits: {'train': True, 'val': True, 'test': True}
+
+== 7. Normalization statistics
+PASS | 7 normalization 28 px | max diff 0.0e+00, n_images 11959/11959, split train
+PASS | 7 normalization 64 px | max diff 0.0e+00, n_images 11959/11959, split train
+PASS | 7 normalization 128 px | max diff 0.0e+00, n_images 11959/11959, split train
 
 == 8. Retrain at 28 px, seed 0
 PASS | 8 retrain LogisticRegression 28 px seed 0 | predicted classes differ on 0/3415 test images; metrics vs metrics.json max diff 0.0e+00; model params equal config.json: True
@@ -19,4 +229,4 @@ PASS | 10 shuffled labels LogisticRegression 28 px | val accuracy 0.1539, val ma
 PASS | 10 shuffled labels SmallCNN 28 px | val accuracy 0.1773, val macro F1 0.1182 (PASS below 0.2); chance: majority-class share of val 0.1949, 1/8 = 0.1250; best epoch 47/100, last epoch val macro F1 0.0991
 
 == Summary
-PASS 7, FAIL 0
+PASS 190, FAIL 0
